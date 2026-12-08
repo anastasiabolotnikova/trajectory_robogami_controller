@@ -1,0 +1,119 @@
+---
+# If true, the FSM transitions are managed by an external tool
+Managed: false
+# If true and the FSM is self-managed, transitions should be triggered
+StepByStep: false
+# Keep running the last state after its completion (the stirring state then holds its last target)
+IdleKeepState: true
+# Where to look for state libraries
+StatesLibraries:
+- "@MC_STATES_DEFAULT_RUNTIME_INSTALL_PREFIX@"
+- "@MC_STATES_RUNTIME_INSTALL_PREFIX@"
+# Where to look for state files
+StatesFiles:
+- "@MC_STATES_DEFAULT_RUNTIME_INSTALL_PREFIX@/data"
+- "@MC_STATES_RUNTIME_INSTALL_PREFIX@/data"
+VerboseStateFactory: false
+
+# Number of robogami modules: robogami_1 (big, on the torso) ... robogami_<numModules> (small, end-effector)
+numModules: 2
+
+# Where the arm is mounted: back (fondue scenario, torso surface Back) or chest (surface Front)
+placement: back
+
+MainRobot:
+  name: torso
+
+# Torso pose; the torso holds still in this scenario
+torsoInitialRPY: [0.0, 0.0, 0.0]
+torsoInitialPosition: [0.0, 0.0, 0.0]
+torsoStiffness: 1000.0
+torsoWeight: 10000
+
+constraints:
+- type: contact
+
+# Per-module kinematics constraint: damper [interaction, security, offset] and share of the joint velocity limits
+moduleKinematicsDamper: [0.1, 0.01, 0.5]
+moduleVelocityPercent: 0.5
+
+# Motor torque limits (simulation only, needs Tasks with the self-contact fix; see pbvs_robogami_controller/README.md).
+# true replaces each module's kinematics constraint by a dynamics constraint with the motors at stallTorqueFraction
+# of their stall torque and unactuated passive joints. Slower than real time with several modules.
+dynamics:
+  enabled: false
+  motors: [l1, l2, l3]
+  stallTorqueFraction: 0.5
+  passiveTorqueLimit: 0.0
+  rigidSurfaces: [Base, Top, Leg2, Leg3, TopLeg2, TopLeg3]
+  rigidSurfaceRadius: 0.01
+  damper: [0.1, 0.01, 0.5]
+  velocityPercent: 0.5
+
+# Per-module posture task (low weight: it regularises the posture, the trajectory task dominates)
+modulePostureStiffness: 0.5
+modulePostureWeight: 0.1
+moduleJointWeights:
+  x_l1rotx: 0.001
+  x_l1roty: 0.001
+  x_l1top: 0.001
+  x_l2rotx: 0.001
+  x_l2roty: 0.001
+  x_l2top: 0.001
+  x_l3rotx: 0.001
+  x_l3roty: 0.001
+  x_l3top: 0.001
+  l1topBase: 0.001
+  l2TopMove: 0.001
+  l3TopMove: 0.001
+
+states:
+
+  # Every module to a named posture of mc_robogami (compact, middle, stretched; <mc_robogami/robogami_postures.h>),
+  # the pose from which the stirring starts. middle: top plates halfway in height between compact and stretched, so
+  # each module can extend and retract by the same amount. Set legTarget (rad) instead to move only the motors.
+  # Completes once the posture is reached and the arm is still (the pot center is then set from the tip); a
+  # completion by timeout is reported as a warning.
+  StartPosture:
+    base: TrajectoryRobogamiPosture
+    posture: middle
+    stiffness: 5.0 # posture task stiffness while settling (the module default, 0.5, is restored afterwards)
+    completion:
+      OR:
+      - AND:
+        - eval: 0.001 # rad, norm of the posture error
+        - speed: 0.0001
+      - timeout: 20.0
+
+  # Stirring in a pot of 18 cm diameter centered potShift behind the tip of the arm as it is after StartPosture, in
+  # the horizontal plane at the tip's height. The pattern stays
+  # wallClearance inside the wall: circle of 14 cm, figure-eight 14 cm long and 7 cm wide
+  Stir:
+    base: RobogamiStirTrajectory
+    frame: endEffector # of the last module
+    # First run with these settings; afterwards shape, period, axis yaw and cycles can be changed and runs started from
+    # the GUI (Stir/Control, e.g. in the mc_rtc panel of RViz)
+    shape: circle # circle or eight
+    potDiameter: 0.18 # m
+    potShift: 0.02 # m: pot center this far behind the tip of the start posture, horizontally along the arm (away from
+                   # the body; negative: towards it). The tip moves there smoothly before the first run.
+    wallClearance: 0.02 # m between the pattern and the wall (pattern size = potDiameter - 2 wallClearance)
+    period: 6.0 # s per cycle: 7 cm/s along the 14 cm circle (eight: 7 cm/s on average, 5-10 cm/s)
+    cycles: 5 # full-size cycles after the ramp
+    rampDuration: 2.0 # s: amplitude and speed ramp up from the pot center
+    # Rotation of the pattern about the vertical. 90: the eight's long axis (14 cm) lies sideways, across the arm, and
+    # its 7 cm width along the arm. Sideways is the arm's easy direction (module tilt, more reach with more modules);
+    # along the arm it moves only by changing module heights (about +-34 mm per module from the middle posture).
+    # 0: long axis along world x, i.e. along the arm for the back mount.
+    axisYawDeg: 90.0
+    stiffness: 50.0
+    weight: 1000.0
+    feedForward: true # pass the target's velocity and acceleration to the task
+    orientationWeight: 0.0 # 0: end-effector orientation free; > 0: hold the start orientation
+    orientationStiffness: 10.0
+
+transitions:
+- [TrajectoryRobogami_Initial, OK, StartPosture, Auto]
+- [StartPosture, OK, Stir, Auto]
+
+init: TrajectoryRobogami_Initial
