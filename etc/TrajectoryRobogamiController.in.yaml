@@ -21,9 +21,6 @@ numModules: 2
 # Where the arm is mounted: back (fondue scenario, torso surface Back) or chest (surface Front)
 placement: back
 
-MainRobot:
-  name: torso
-
 # Torso pose; the torso holds still in this scenario
 torsoInitialRPY: [0.0, 0.0, 0.0]
 torsoInitialPosition: [0.0, 0.0, 0.0]

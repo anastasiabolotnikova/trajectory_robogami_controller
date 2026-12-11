@@ -11,7 +11,7 @@ plate limits of `mc_robogami`, and optionally the motor torque limits (`dynamics
 ## Placement
 
 `placement: back` mounts the arm on the torso's `Back` surface, `placement: chest` on `Front` (as
-`pbvs_robogami_controller`). `Back` must point away from the body: in `torso_description` it is `Front` turned by
+`pbvs_robogami_controller`). `Back` must point away from the body: in `person_description` it is `Front` turned by
 180 deg about the vertical (`rpy="3.14159 -1.570796 3.14159"`).
 
 ## FSM
@@ -88,7 +88,7 @@ In `mc_rtc.yaml` (as for `pbvs_robogami_controller`):
 
 ```
 MainRobot:
-  module: [object, "<path>/share/torso_description", torso]
+  module: [object, "<path>/share/person_description", male_torso]
 Enabled: [TrajectoryRobogamiController]
 ```
 

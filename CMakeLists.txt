@@ -14,7 +14,8 @@ if(NOT TARGET mc_rtc::mc_control)
   find_package(mc_rtc REQUIRED)
 endif()
 
-find_description_package(torso_description)
+find_package(mc_robogami REQUIRED)
+find_description_package(person_description)
 
 add_subdirectory(src)
 

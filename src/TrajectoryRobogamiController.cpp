@@ -24,7 +24,7 @@ TrajectoryRobogamiController::TrajectoryRobogamiController(mc_rbdyn::RobotModule
 
   // Mounting place on the torso
   std::string placement = config("placement", std::string("back"));
-  auto & torso = robots().robot("torso");
+  auto & torso = robot();
   if(placement == "chest") { mountSurface_ = "Front"; }
   else if(placement == "back") { mountSurface_ = "Back"; }
   else
@@ -90,7 +90,7 @@ TrajectoryRobogamiController::TrajectoryRobogamiController(mc_rbdyn::RobotModule
   }
 
   // torso -> robogami_1 -> ... -> robogami_<numModules>
-  mc_control::Contact torsoToFirstModule("torso", moduleNames_.front(), mountSurface_, "Base");
+  mc_control::Contact torsoToFirstModule(robot().name(), moduleNames_.front(), mountSurface_, "Base");
   std::vector<mc_control::Contact> moduleChainContacts;
   for(size_t i = 0; i + 1 < moduleNames_.size(); ++i)
   {
@@ -212,17 +212,17 @@ void TrajectoryRobogamiController::reset(const mc_control::ControllerResetData &
   // Torso pose; the torso holds still (no sway in this scenario)
   Eigen::Vector3d torsoInitialRPY = config()("torsoInitialRPY", Eigen::Vector3d(0., 0., 0.));
   Eigen::Vector3d torsoInitialPosition = config()("torsoInitialPosition", Eigen::Vector3d(0., 0., 1.0));
-  robots().robot("torso").posW(sva::PTransformd(mc_rbdyn::rpyToMat(torsoInitialRPY), torsoInitialPosition));
+  robot().posW(sva::PTransformd(mc_rbdyn::rpyToMat(torsoInitialRPY), torsoInitialPosition));
 
   if(!torsoTask_)
   {
     double torsoStiffness = config()("torsoStiffness", 1000.0);
     double torsoWeight = config()("torsoWeight", 10000.0);
-    torsoTask_ = std::make_shared<mc_tasks::TransformTask>(robots().robot("torso").frame("torso"), torsoStiffness,
+    torsoTask_ = std::make_shared<mc_tasks::TransformTask>(robot().frame("torso"), torsoStiffness,
                                                             torsoWeight);
     solver().addTask(torsoTask_);
   }
-  torsoTask_->target(robots().robot("torso").posW());
+  torsoTask_->target(robot().posW());
 
   auto placeOnTop = [this](const std::string & bottom, const std::string & bottomSurface, const std::string & top,
                            const std::string & topSurface)
@@ -234,7 +234,7 @@ void TrajectoryRobogamiController::reset(const mc_control::ControllerResetData &
     sva::PTransformd X_b_r2 = topRobot.X_b1_b2(topRobot.surface(topSurface).bodyName(), "base");
     topRobot.posW(X_b_r2 * X_s2_b * X_0_s1);
   };
-  placeOnTop("torso", mountSurface_, moduleNames_.front(), "Base");
+  placeOnTop(robot().name(), mountSurface_, moduleNames_.front(), "Base");
   for(size_t i = 0; i + 1 < moduleNames_.size(); ++i) { placeOnTop(moduleNames_[i], "Top", moduleNames_[i + 1], "Base"); }
 
   // The contacts take the modules' relative poses from here (resets the main robot to the configuration above)
