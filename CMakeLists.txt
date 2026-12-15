@@ -15,7 +15,7 @@ if(NOT TARGET mc_rtc::mc_control)
 endif()
 
 find_package(mc_robogami REQUIRED)
-find_description_package(person_description)
+find_package(mc_person REQUIRED) # person_* robot modules (the main robot)
 
 add_subdirectory(src)
 

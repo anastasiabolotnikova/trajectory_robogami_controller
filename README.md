@@ -87,8 +87,7 @@ sudo make install
 In `mc_rtc.yaml` (as for `pbvs_robogami_controller`):
 
 ```
-MainRobot:
-  module: [object, "<path>/share/person_description", male_torso]
+MainRobot: person_male_torso
 Enabled: [TrajectoryRobogamiController]
 ```
 
