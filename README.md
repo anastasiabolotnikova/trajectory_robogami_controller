@@ -18,8 +18,8 @@ plate limits of `mc_robogami`, and optionally the motor torque limits (`dynamics
 
 1. `TrajectoryRobogami_Initial`
 2. `StartPosture` (`TrajectoryRobogamiPosture`): every module to a named posture of `mc_robogami` (`compact`,
-   `middle`, `stretched`; default `middle`, top plates halfway in height), full joint vector per module size from
-   `<mc_robogami/robogami_postures.h>`. `legTarget` (rad) instead moves only the motors to one angle.
+   `mid-compact`, `middle`, `mid-stretched`, `stretched`; default `middle`, top plates halfway in height), full joint
+   vector per module size from `<mc_robogami/robogami_postures.h>`. `legTarget` (rad) instead moves only the motors to one angle.
 3. `Stir` (`RobogamiStirTrajectory`): the pot center is `potShift` (2 cm) behind the tip of the arm (`endEffector`
    of the last module) once it has settled in `StartPosture`, horizontally along the arm, away from the body; the
    stirring plane is at the tip's height. The tip moves to the pot center smoothly (over `rampDuration`) before the

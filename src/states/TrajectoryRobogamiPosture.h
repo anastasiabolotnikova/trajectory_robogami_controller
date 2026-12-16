@@ -4,8 +4,8 @@
 #include <mc_control/fsm/State.h>
 #include <mc_tasks/PostureTask.h>
 
-/** Drives every module to a named posture of mc_robogami (<mc_robogami/robogami_postures.h>): "compact", "middle" or
- * "stretched", the full joint vector of the module's size (motors and the passive joints of the leg chains). With
+/** Drives every module to a named posture of mc_robogami (<mc_robogami/robogami_postures.h>): "compact", "mid-compact",
+ * "middle", "mid-stretched" or "stretched", the full joint vector of the module's size (motors and the passive joints of the leg chains). With
  * legTarget set instead, only the three motors go to that angle. The posture tasks get a higher stiffness while the
  * state runs, so that the arm settles quickly. Completes when the posture tasks meet the completion criteria (warns
  * if they complete by timeout, i.e. the posture was not reached). */
